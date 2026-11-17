@@ -5,35 +5,35 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SampleBatch, StaffApi, errorText, volumeWeightedShares } from '../staff-api';
+import { TPipe } from '../../../../../shared/i18n';
 
 interface Pick { batch: SampleBatch; selected: boolean; volumeKg: number | null; share: number | null; }
 
 @Component({
   selector: 'bo-new-lot',
-  imports: [FormsModule, DecimalPipe, RouterLink],
+  imports: [TPipe, FormsModule, DecimalPipe, RouterLink],
   template: `
-    <h1>New lot</h1>
-    <p class="muted">Choose a product and grade, then the graded batches that make up the lot and how many kilos each farm commits.
-      With more than one farm, the lot is a combined lot: QC mixes a composite sample in proportion to each farm's volume.</p>
+    <h1>{{ 'New lot' | t }}</h1>
+    <p class="muted">{{ 'Choose a product and grade, then the graded batches that make up the lot and how many kilos each farm commits. With more than one farm, the lot is a combined lot: QC mixes a composite sample in proportion to each farm’s volume.' | t }}</p>
 
     <section class="card">
-      <h2>1. Product and grade</h2>
+      <h2>{{ '1. Product and grade' | t }}</h2>
       <div class="row">
-        <div class="field"><label for="nl-prod">Product</label>
+        <div class="field"><label for="nl-prod">{{ 'Product' | t }}</label>
           <select id="nl-prod" name="prod" [ngModel]="product()" (ngModelChange)="product.set($event); grade.set('')">
-            <option value="" disabled>Choose…</option>@for (p of products(); track p) { <option>{{ p }}</option> }</select></div>
-        <div class="field"><label for="nl-grade">Grade</label>
+            <option value="" disabled>{{ 'Choose…' | t }}</option>@for (p of products(); track p) { <option [value]="p">{{ p | t }}</option> }</select></div>
+        <div class="field"><label for="nl-grade">{{ 'Grade' | t }}</label>
           <select id="nl-grade" name="grade" [ngModel]="grade()" (ngModelChange)="grade.set($event)" [disabled]="!product()">
-            <option value="" disabled>Choose…</option>@for (g of grades(); track g) { <option>{{ g }}</option> }</select></div>
+            <option value="" disabled>{{ 'Choose…' | t }}</option>@for (g of grades(); track g) { <option [value]="g">{{ g }}</option> }</select></div>
       </div>
-      @if (product() && !grades().length) { <p class="muted">No graded, unused batches of {{ product() }}. <a routerLink="/sample-batches">Grade a batch first.</a></p> }
+      @if (product() && !grades().length) { <p class="muted">{{ 'No graded, unused batches of {product}.' | t: { product: (product() | t) } }} <a routerLink="/sample-batches">{{ 'Grade a batch first.' | t }}</a></p> }
     </section>
 
     @if (grade()) {
       <section class="card">
-        <h2>2. Farms and volumes</h2>
+        <h2>{{ '2. Farms and volumes' | t }}</h2>
         <table>
-          <thead><tr><th></th><th>Batch</th><th>Farm</th><th>Grading</th><th>Volume committed (kg)</th><th>Composite share</th></tr></thead>
+          <thead><tr><th></th><th>{{ 'Batch' | t }}</th><th>{{ 'Farm' | t }}</th><th>{{ 'Grading' | t }}</th><th>{{ 'Volume committed (kg)' | t }}</th><th>{{ 'Composite share' | t }}</th></tr></thead>
           <tbody>
             @for (p of picks(); track p.batch.id) {
               <tr>
@@ -52,28 +52,28 @@ interface Pick { batch: SampleBatch; selected: boolean; volumeKg: number | null;
             }
           </tbody>
         </table>
-        <p class="total">Total: <strong>{{ totalKg() | number }} kg</strong> from {{ selected().length }} farm(s)</p>
+        <p class="total">{{ 'Total:' | t }} <strong>{{ totalKg() | number }} kg</strong> {{ 'from {n} farm(s)' | t: { n: selected().length } }}</p>
         @if (selected().length > 1) {
-          <label class="check"><input type="checkbox" name="ov" [ngModel]="override()" (ngModelChange)="setOverride($event)"> Use different composite shares than volume-weighted</label>
+          <label class="check"><input type="checkbox" name="ov" [ngModel]="override()" (ngModelChange)="setOverride($event)"> {{ 'Use different composite shares than volume-weighted' | t }}</label>
           @if (override()) {
-            <div class="field"><label for="nl-reason">Reason</label><input id="nl-reason" name="reason" [(ngModel)]="reason" placeholder="e.g. not enough sample left from one farm"></div>
+            <div class="field"><label for="nl-reason">{{ 'Reason' | t }}</label><input id="nl-reason" name="reason" [(ngModel)]="reason" [placeholder]="'e.g. not enough sample left from one farm' | t"></div>
           }
         }
       </section>
 
       <section class="card">
-        <h2>3. Offer</h2>
+        <h2>{{ '3. Offer' | t }}</h2>
         <div class="row3">
-          <div class="field"><label for="nl-min">Price from (per kg)</label><input id="nl-min" name="min" type="number" step="0.01" min="0" [(ngModel)]="priceMin"></div>
-          <div class="field"><label for="nl-max">Price to (per kg)</label><input id="nl-max" name="max" type="number" step="0.01" min="0" [(ngModel)]="priceMax"></div>
-          <div class="field"><label for="nl-cur">Currency</label><select id="nl-cur" name="cur" [(ngModel)]="currency"><option>EUR</option><option>USD</option></select></div>
+          <div class="field"><label for="nl-min">{{ 'Price from (per kg)' | t }}</label><input id="nl-min" name="min" type="number" step="0.01" min="0" [(ngModel)]="priceMin"></div>
+          <div class="field"><label for="nl-max">{{ 'Price to (per kg)' | t }}</label><input id="nl-max" name="max" type="number" step="0.01" min="0" [(ngModel)]="priceMax"></div>
+          <div class="field"><label for="nl-cur">{{ 'Currency' | t }}</label><select id="nl-cur" name="cur" [(ngModel)]="currency"><option value="EUR">{{ 'EUR' | t }}</option><option value="USD">{{ 'USD' | t }}</option></select></div>
         </div>
         <div class="row">
-          <div class="field"><label for="nl-inc">Delivery terms</label><select id="nl-inc" name="inc" [(ngModel)]="incoterm"><option>FOB Colombo</option><option>CIF Rotterdam</option><option>CIF Barcelona</option><option>CIF Hamburg</option></select></div>
-          <div class="field"><label for="nl-valid">Valid until</label><input id="nl-valid" name="valid" type="date" [(ngModel)]="validUntil"></div>
+          <div class="field"><label for="nl-inc">{{ 'Delivery terms' | t }}</label><select id="nl-inc" name="inc" [(ngModel)]="incoterm"><option value="FOB Colombo">{{ 'FOB Colombo' | t }}</option><option value="CIF Rotterdam">{{ 'CIF Rotterdam' | t }}</option><option value="CIF Barcelona">{{ 'CIF Barcelona' | t }}</option><option value="CIF Hamburg">{{ 'CIF Hamburg' | t }}</option></select></div>
+          <div class="field"><label for="nl-valid">{{ 'Valid until' | t }}</label><input id="nl-valid" name="valid" type="date" [(ngModel)]="validUntil"></div>
         </div>
         @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
-        <button class="btn btn-primary" (click)="save()" [disabled]="!selected().length || busy()">Create lot (as draft)</button>
+        <button class="btn btn-primary" (click)="save()" [disabled]="!selected().length || busy()">{{ 'Create lot (as draft)' | t }}</button>
       </section>
     }
   `,

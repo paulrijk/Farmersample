@@ -6,27 +6,28 @@ import { catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 import { FarmApi } from '../farm-api';
 import { SampleRequestForm } from '../components/sample-request-form';
 import { LotCard } from '../components/lot-card';
-import { PublicFarm, PublicLot, monthNames } from '../../../../../shared/api';
+import { MONTHS, PublicFarm, PublicLot } from '../../../../../shared/api';
+import { TPipe, tr } from '../../../../../shared/i18n';
 
 type State = { status: 'loading' } | { status: 'missing' } | { status: 'ok'; farm: PublicFarm };
 
 @Component({
   selector: 'fs-farm',
-  imports: [RouterLink, SampleRequestForm, LotCard],
+  imports: [TPipe, RouterLink, SampleRequestForm, LotCard],
   template: `
     <div class="container page">
       @switch (state().status) {
-        @case ('loading') { <p class="muted">Loading…</p> }
+        @case ('loading') { <p class="muted">{{ 'Loading…' | t }}</p> }
         @case ('missing') {
-          <h1>Producer not found</h1>
-          <p>This code does not match a published producer. It may have been mistyped or the profile is no longer public.</p>
-          <a routerLink="/" class="btn btn-primary">See all producers</a>
+          <h1>{{ 'Producer not found' | t }}</h1>
+          <p>{{ 'This code does not match a published producer. It may have been mistyped or the profile is no longer public.' | t }}</p>
+          <a routerLink="/" class="btn btn-primary">{{ 'See all producers' | t }}</a>
         }
         @case ('ok') {
           @let f = farm()!;
-          <p class="origin">{{ f.region }}, Sri Lanka · <span class="code">{{ f.code }}</span></p>
+          <p class="origin">{{ f.region | t }}, {{ 'Sri Lanka' | t }} · <span class="code">{{ f.code }}</span></p>
           <h1>{{ f.name }}</h1>
-          @if (f.farmerName) { <p class="producer">Producer: <strong>{{ f.farmerName }}</strong></p> }
+          @if (f.farmerName) { <p class="producer">{{ 'Producer:' | t }} <strong>{{ f.farmerName }}</strong></p> }
           <div class="layout">
             <div>
               @if (f.photos.length) {
@@ -37,30 +38,30 @@ type State = { status: 'loading' } | { status: 'missing' } | { status: 'ok'; far
                 </div>
               }
               @if (f.story) { <p class="story">{{ f.story }}</p> }
-              <h2>Products</h2>
+              <h2>{{ 'Products' | t }}</h2>
               <table class="products">
-                <thead><tr><th>Product</th><th>Grade</th><th>Harvest</th></tr></thead>
+                <thead><tr><th>{{ 'Product' | t }}</th><th>{{ 'Grade' | t }}</th><th>{{ 'Harvest' | t }}</th></tr></thead>
                 <tbody>
                   @for (p of f.products; track p.product) {
-                    <tr><td>{{ p.product }}</td><td>{{ p.grade ?? '—' }}</td><td>{{ months(p.harvestMonths) || '—' }}</td></tr>
+                    <tr><td>{{ p.product | t }}</td><td>{{ p.grade ?? '—' }}</td><td>{{ months(p.harvestMonths) || '—' }}</td></tr>
                   }
                 </tbody>
               </table>
               @if (farmLots().length) {
-                <h2>Lots with this producer</h2>
+                <h2>{{ 'Lots with this producer' | t }}</h2>
                 <div class="lots">@for (l of farmLots(); track l.code) { <fs-lot-card [lot]="l" /> }</div>
               }
-              <h2>Details</h2>
+              <h2>{{ 'Details' | t }}</h2>
               <dl class="facts">
-                <dt>Region</dt><dd>{{ f.region }}, Sri Lanka</dd>
-                @if (f.hectares) { <dt>Farm size</dt><dd>{{ f.hectares }} ha</dd> }
-                <dt>Certifications</dt><dd>{{ f.certifications.length ? f.certifications.join(', ') : 'None recorded yet' }}</dd>
+                <dt>{{ 'Region' | t }}</dt><dd>{{ f.region | t }}, {{ 'Sri Lanka' | t }}</dd>
+                @if (f.hectares) { <dt>{{ 'Farm size' | t }}</dt><dd>{{ f.hectares }} ha</dd> }
+                <dt>{{ 'Certifications' | t }}</dt><dd>{{ f.certifications.length ? f.certifications.join(', ') : ('None recorded yet' | t) }}</dd>
               </dl>
-              <p class="note muted">Farm details are recorded by our Sri Lanka team during the farm visit. Grades shown are from our hub grading; lab reports are added per lot when available.</p>
+              <p class="note muted">{{ 'Farm details are recorded by our Sri Lanka team during the farm visit. Grades shown are from our hub grading; lab reports are added per lot when available.' | t }}</p>
             </div>
             <aside class="card">
-              <h3>Request a sample</h3>
-              <p class="muted small">Tell us who you are and we will send a sealed sample from this producer.</p>
+              <h3>{{ 'Request a sample' | t }}</h3>
+              <p class="muted small">{{ 'Tell us who you are and we will send a sealed sample from this producer.' | t }}</p>
               <fs-sample-request-form [farmCode]="f.code" />
             </aside>
           </div>
@@ -94,7 +95,7 @@ export class FarmPage {
   private api = inject(FarmApi);
   private title = inject(Title);
   code = input.required<string>();
-  protected months = monthNames;
+  protected months = (m: number[]) => m.map(x => tr(MONTHS[x - 1])).join(', ');
 
   protected state = toSignal(
     toObservable(this.code).pipe(

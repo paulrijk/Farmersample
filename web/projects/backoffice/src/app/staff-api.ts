@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { PublicProduct } from '../../../../shared/api';
+import { trServer } from '../../../../shared/i18n';
 
 export interface FarmSummary { id: string; code: string; name: string; farmerName: string; region: string; status: string; hasPublicProfileConsent: boolean; }
 export interface Region { id: string; countryCode: string; name: string; }
@@ -59,7 +60,7 @@ export class StaffApi {
 export const publicSiteUrl = () => location.port === '4201' ? 'http://localhost:4200' : '';
 
 /** The message staff should see from a failed API call (business-rule text from the API when there is one). */
-export const errorText = (e: any) => e?.error?.detail ?? e?.error?.errors?.[Object.keys(e?.error?.errors ?? {})[0]]?.[0] ?? 'Something went wrong. Please try again.';
+export const errorText = (e: any) => trServer(e?.error?.detail ?? e?.error?.errors?.[Object.keys(e?.error?.errors ?? {})[0]]?.[0] ?? 'Something went wrong. Please try again.');
 
 /** Volume-weighted composite shares, mirroring the server (1 decimal, adds up to 100). */
 export function volumeWeightedShares(volumes: number[]): number[] {

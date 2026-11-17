@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toDataURL } from 'qrcode';
 import { FarmSummary, Lot, StaffApi } from '../staff-api';
+import { TPipe } from '../../../../../shared/i18n';
 
 interface Label { code: string; title: string; subtitle: string; qr: string; url: string; }
 
@@ -14,27 +15,27 @@ interface Label { code: string; title: string; subtitle: string; qr: string; url
  */
 @Component({
   selector: 'bo-labels',
-  imports: [FormsModule, RouterLink],
+  imports: [TPipe, FormsModule, RouterLink],
   template: `
     <div class="no-print">
-      <h1>QR labels</h1>
-      <p class="muted">Prints on A4 sticker sheets with 3 × 8 labels (70 × 37 mm). In the print dialog choose A4, scale 100%, no margins/headers.</p>
+      <h1>{{ 'QR labels' | t }}</h1>
+      <p class="muted">{{ 'Prints on A4 sticker sheets with 3 × 8 labels (70 × 37 mm). In the print dialog choose A4, scale 100%, no margins/headers.' | t }}</p>
       <div class="controls card">
-        <div class="field"><label for="lb-kind">Label for</label>
-          <select id="lb-kind" name="kind" [ngModel]="kind()" (ngModelChange)="kind.set($event); code.set('')"><option value="lot">Lot (sample pouches, bags)</option><option value="farm">Farm (sign at the field)</option></select></div>
-        <div class="field"><label for="lb-code">{{ kind() === 'lot' ? 'Lot' : 'Farm' }}</label>
+        <div class="field"><label for="lb-kind">{{ 'Label for' | t }}</label>
+          <select id="lb-kind" name="kind" [ngModel]="kind()" (ngModelChange)="kind.set($event); code.set('')"><option value="lot">{{ 'Lot (sample pouches, bags)' | t }}</option><option value="farm">{{ 'Farm (sign at the field)' | t }}</option></select></div>
+        <div class="field"><label for="lb-code">{{ (kind() === 'lot' ? 'Lot' : 'Farm') | t }}</label>
           <select id="lb-code" name="code" [ngModel]="code()" (ngModelChange)="code.set($event)">
-            <option value="" disabled>Choose…</option>
-            @if (kind() === 'lot') { @for (l of lots(); track l.id) { <option [value]="l.code">{{ l.code }} · {{ l.product }} {{ l.grade }}</option> } }
+            <option value="" disabled>{{ 'Choose…' | t }}</option>
+            @if (kind() === 'lot') { @for (l of lots(); track l.id) { <option [value]="l.code">{{ l.code }} · {{ l.product | t }} {{ l.grade }}</option> } }
             @else { @for (f of farms(); track f.id) { <option [value]="f.code">{{ f.code }} · {{ f.name }}</option> } }
           </select></div>
-        <div class="field"><label for="lb-n">How many</label><input id="lb-n" name="n" type="number" min="1" max="96" [ngModel]="count()" (ngModelChange)="count.set(+$event)"></div>
-        <button class="btn btn-primary" (click)="print()" [disabled]="!labels().length">Print</button>
+        <div class="field"><label for="lb-n">{{ 'How many' | t }}</label><input id="lb-n" name="n" type="number" min="1" max="96" [ngModel]="count()" (ngModelChange)="count.set(+$event)"></div>
+        <button class="btn btn-primary" (click)="print()" [disabled]="!labels().length">{{ 'Print' | t }}</button>
       </div>
       @if (base() && base()!.startsWith('http://localhost')) {
-        <p class="form-error">These QR codes point to {{ base() }}, which only works on this computer. For labels people will scan, set PUBLIC_BASE_URL to the real or tunnel address first.</p>
+        <p class="form-error">{{ 'These QR codes point to {url}, which only works on this computer. For labels people will scan, set PUBLIC_BASE_URL to the real or tunnel address first.' | t: { url: base() } }}</p>
       }
-      <p class="muted small">QR target: {{ labels()[0]?.url ?? '—' }} · <a routerLink="/lots">Back to lots</a></p>
+      <p class="muted small">{{ 'QR target:' | t }} {{ labels()[0]?.url ?? '—' }} · <a routerLink="/lots">{{ 'Back to lots' | t }}</a></p>
     </div>
 
     <div class="sheet">
@@ -42,7 +43,7 @@ interface Label { code: string; title: string; subtitle: string; qr: string; url
         <div class="label">
           <img class="qr" [src]="l.qr" alt="">
           <div class="text">
-            <img class="mark" src="brand/wordmark.svg" alt="FarmerSample.com">
+            <img class="mark" src="brand/wordmark.svg" [alt]="'FarmerSample.com' | t">
             <p class="title">{{ l.title }}</p>
             <p class="sub">{{ l.subtitle }}</p>
             <p class="code">{{ l.code }}</p>

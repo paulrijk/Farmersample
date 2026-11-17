@@ -1,29 +1,30 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PublicFarm } from '../../../../../shared/api';
+import { TPipe } from '../../../../../shared/i18n';
 
 @Component({
   selector: 'fs-farm-card',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   template: `
     @let f = farm();
     <article class="card farm-card">
       @if (f.photos[0]; as ph) {
         <img class="photo" [src]="ph.url" [alt]="ph.caption ?? f.name" loading="lazy" width="400" height="160">
       } @else {
-        <div class="visual" aria-hidden="true"><span>{{ f.products[0]?.product ?? 'Spices' }}</span></div>
+        <div class="visual" aria-hidden="true"><span>{{ (f.products[0]?.product ?? 'Spices') | t }}</span></div>
       }
       <div class="body">
-        <p class="origin">{{ f.region }}, Sri Lanka</p>
+        <p class="origin">{{ f.region | t }}, {{ 'Sri Lanka' | t }}</p>
         <h3><a [routerLink]="['/farms', f.code]">{{ f.name }}</a></h3>
-        @if (f.farmerName) { <p class="muted producer">Producer: {{ f.farmerName }}</p> }
+        @if (f.farmerName) { <p class="muted producer">{{ 'Producer:' | t }} {{ f.farmerName }}</p> }
         <div class="chips">
           @for (p of f.products; track p.product) {
-            <span class="chip">{{ p.product }}@if (p.grade) { · {{ p.grade }} }</span>
+            <span class="chip">{{ p.product | t }}@if (p.grade) { · {{ p.grade }} }</span>
           }
           @for (c of f.certifications; track c) { <span class="chip chip-teal">{{ c }}</span> }
         </div>
-        <a class="btn btn-ghost" [routerLink]="['/farms', f.code]">View producer</a>
+        <a class="btn btn-ghost" [routerLink]="['/farms', f.code]">{{ 'View producer' | t }}</a>
       </div>
     </article>
   `,

@@ -112,7 +112,7 @@ One origin for everything (`/`, `/admin`, `/field`, `/api`) so session cookies a
 | Auth | ASP.NET Core Identity, HttpOnly SameSite=Lax cookies, antiforgery header; **TOTP MFA required for staff** (passkeys later) | No tokens in the browser |
 | API contract | OpenAPI generated at build; TypeScript client generated for Angular | |
 | Front-end | One Angular workspace: `buyer-web`, `backoffice`, `field` (M2) + shared libs. Public pages (`/q/{code}`, farm and lot pages) are **ordinary SPA routes** reading `/api/public/...`, which is anonymous, rate-limited and HTTP-cached (`Cache-Control: public, max-age=60`, ETag). Publishing, unpublishing or consent withdrawal is visible within a minute, with no rebuild. Visitors arrive via QR, so SEO is not a P0 need; if link previews (WhatsApp) or SEO become important, add small Razor-rendered `/q` and farm pages served by the API (no Node SSR server) | |
-| i18n | **Transloco** (runtime language switching) in all apps; English first, Sinhala/Tamil for field screens and farmer consent texts | |
+| i18n | Own small translation service (`web/shared/i18n.ts`, runtime language switching, the English text is the key); English and **Sinhala** in both apps since Nov 2026, Tamil can be added as a second dictionary. Server messages stay English in the API and are translated in the UI. `python3 tools/check-i18n.py` (in CI) fails when a screen text has no Sinhala. Transloco was considered; not needed at this size. | |
 | UI | Angular Material + design tokens | |
 | Payments | Stripe Checkout (P1), **cards first**; add iDEAL/Bancontact later if buyers ask; no delayed-settlement methods (SEPA DD) in P1 | §7.3 |
 | E-mail | Azure Communication Services Email or Postmark; Mailpit locally | |

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../auth';
 import { errorText } from '../staff-api';
+import { TPipe, tr } from '../../../../../shared/i18n';
 
 interface StaffUser { id: string; email: string; displayName: string; roles: string[]; mfaEnabled: boolean; disabled: boolean; }
 const ROLES: [string, string][] = [
@@ -18,30 +19,30 @@ const newPassword = () => {
 
 @Component({
   selector: 'bo-users',
-  imports: [FormsModule],
+  imports: [TPipe, FormsModule],
   template: `
-    <div class="head"><h1>Users</h1><button class="btn btn-primary" (click)="openNew()">New user</button></div>
-    <p class="muted">Back-office accounts. A new user signs in with the temporary password you give them, sets up two-factor sign-in, and should then change the password.</p>
+    <div class="head"><h1>{{ 'Users' | t }}</h1><button class="btn btn-primary" (click)="openNew()">{{ 'New user' | t }}</button></div>
+    <p class="muted">{{ 'Back-office accounts. A new user signs in with the temporary password you give them, sets up two-factor sign-in, and should then change the password.' | t }}</p>
     @if (message()) { <p class="form-ok" role="status">{{ message() }}</p> }
     @if (error() && !showNew() && !passwordFor()) { <p class="form-error" role="alert">{{ error() }}</p> }
 
     <div class="card table-wrap">
       <table>
-        <thead><tr><th>Name</th><th>E-mail</th><th>Role</th><th>Two-factor</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>{{ 'Name' | t }}</th><th>{{ 'E-mail' | t }}</th><th>{{ 'Role' | t }}</th><th>{{ 'Two-factor' | t }}</th><th>{{ 'Status' | t }}</th><th></th></tr></thead>
         <tbody>
           @for (u of users(); track u.id) {
             <tr>
-              <td><strong>{{ u.displayName }}</strong>@if (u.id === auth.user()?.id) { <span class="muted"> (you)</span> }</td>
+              <td><strong>{{ u.displayName }}</strong>@if (u.id === auth.user()?.id) { <span class="muted"> {{ '(you)' | t }}</span> }</td>
               <td>{{ u.email }}</td>
-              <td>{{ u.roles.join(', ') }}</td>
-              <td>@if (u.mfaEnabled) { <span class="chip">On</span> } @else { <span class="chip chip-gold">Not set up</span> }</td>
-              <td>@if (u.disabled) { <span class="chip chip-cinnamon">Disabled</span> } @else { <span class="chip">Active</span> }</td>
+              <td>@for (r of u.roles; track r; let last = $last) { {{ r | t }}@if (!last) {, } }</td>
+              <td>@if (u.mfaEnabled) { <span class="chip">{{ 'On' | t }}</span> } @else { <span class="chip chip-gold">{{ 'Not set up' | t }}</span> }</td>
+              <td>@if (u.disabled) { <span class="chip chip-cinnamon">{{ 'Disabled' | t }}</span> } @else { <span class="chip">{{ 'Active' | t }}</span> }</td>
               <td class="actions">
-                <button class="btn btn-ghost sm" (click)="openPassword(u)">New password</button>
-                @if (u.mfaEnabled) { <button class="btn btn-ghost sm" (click)="resetMfa(u)">Reset two-factor</button> }
+                <button class="btn btn-ghost sm" (click)="openPassword(u)">{{ 'New password' | t }}</button>
+                @if (u.mfaEnabled) { <button class="btn btn-ghost sm" (click)="resetMfa(u)">{{ 'Reset two-factor' | t }}</button> }
                 @if (u.id !== auth.user()?.id) {
-                  @if (u.disabled) { <button class="btn btn-ghost sm" (click)="setDisabled(u, false)">Enable</button> }
-                  @else { <button class="btn btn-ghost sm" (click)="setDisabled(u, true)">Disable</button> }
+                  @if (u.disabled) { <button class="btn btn-ghost sm" (click)="setDisabled(u, false)">{{ 'Enable' | t }}</button> }
+                  @else { <button class="btn btn-ghost sm" (click)="setDisabled(u, true)">{{ 'Disable' | t }}</button> }
                 }
               </td>
             </tr>
@@ -53,16 +54,16 @@ const newPassword = () => {
     @if (showNew()) {
       <div class="overlay" (click)="showNew.set(false)">
         <form class="card dialog" (click)="$event.stopPropagation()" (ngSubmit)="create()" #f="ngForm" role="dialog" aria-labelledby="nu-title">
-          <h2 id="nu-title">New user</h2>
-          <div class="field"><label for="nu-name">Name</label><input id="nu-name" name="name" [(ngModel)]="n.displayName" required></div>
-          <div class="field"><label for="nu-email">E-mail (used to sign in)</label><input id="nu-email" name="email" type="email" [(ngModel)]="n.email" required email></div>
-          <div class="field"><label for="nu-role">Role</label>
-            <select id="nu-role" name="role" [(ngModel)]="n.role">@for (r of roles; track r[0]) { <option [value]="r[0]">{{ r[1] }}</option> }</select></div>
-          <div class="field"><label for="nu-pw">Temporary password</label>
-            <div class="pw"><input id="nu-pw" name="pw" [(ngModel)]="n.password" required minlength="12" autocomplete="off"><button type="button" class="btn btn-ghost sm" (click)="n.password = generate()">Generate</button></div>
-            <p class="muted small">At least 12 characters with a capital, a lower-case letter and a digit. Pass it on by phone or a private message, not together with the site password.</p></div>
+          <h2 id="nu-title">{{ 'New user' | t }}</h2>
+          <div class="field"><label for="nu-name">{{ 'Name' | t }}</label><input id="nu-name" name="name" [(ngModel)]="n.displayName" required></div>
+          <div class="field"><label for="nu-email">{{ 'E-mail (used to sign in)' | t }}</label><input id="nu-email" name="email" type="email" [(ngModel)]="n.email" required email></div>
+          <div class="field"><label for="nu-role">{{ 'Role' | t }}</label>
+            <select id="nu-role" name="role" [(ngModel)]="n.role">@for (r of roles; track r[0]) { <option [value]="r[0]">{{ r[1] | t }}</option> }</select></div>
+          <div class="field"><label for="nu-pw">{{ 'Temporary password' | t }}</label>
+            <div class="pw"><input id="nu-pw" name="pw" [(ngModel)]="n.password" required minlength="12" autocomplete="off"><button type="button" class="btn btn-ghost sm" (click)="n.password = generate()">{{ 'Generate' | t }}</button></div>
+            <p class="muted small">{{ 'At least 12 characters with a capital, a lower-case letter and a digit. Pass it on by phone or a private message, not together with the site password.' | t }}</p></div>
           @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
-          <div class="buttons"><button type="button" class="btn btn-ghost" (click)="showNew.set(false)">Cancel</button><button class="btn btn-primary" [disabled]="f.invalid">Create user</button></div>
+          <div class="buttons"><button type="button" class="btn btn-ghost" (click)="showNew.set(false)">{{ 'Cancel' | t }}</button><button class="btn btn-primary" [disabled]="f.invalid">{{ 'Create user' | t }}</button></div>
         </form>
       </div>
     }
@@ -70,12 +71,12 @@ const newPassword = () => {
     @if (passwordFor(); as u) {
       <div class="overlay" (click)="passwordFor.set(null)">
         <form class="card dialog" (click)="$event.stopPropagation()" (ngSubmit)="setPassword(u)" #pf="ngForm" role="dialog" aria-labelledby="pw-title">
-          <h2 id="pw-title">New password for {{ u.displayName }}</h2>
-          <p class="muted">Their current sessions end within a few minutes.</p>
-          <div class="field"><label for="rp-pw">Temporary password</label>
-            <div class="pw"><input id="rp-pw" name="pw" [(ngModel)]="resetPw" required minlength="12" autocomplete="off"><button type="button" class="btn btn-ghost sm" (click)="resetPw = generate()">Generate</button></div></div>
+          <h2 id="pw-title">{{ 'New password for {name}' | t: { name: u.displayName } }}</h2>
+          <p class="muted">{{ 'Their current sessions end within a few minutes.' | t }}</p>
+          <div class="field"><label for="rp-pw">{{ 'Temporary password' | t }}</label>
+            <div class="pw"><input id="rp-pw" name="pw" [(ngModel)]="resetPw" required minlength="12" autocomplete="off"><button type="button" class="btn btn-ghost sm" (click)="resetPw = generate()">{{ 'Generate' | t }}</button></div></div>
           @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
-          <div class="buttons"><button type="button" class="btn btn-ghost" (click)="passwordFor.set(null)">Cancel</button><button class="btn btn-primary" [disabled]="pf.invalid">Set password</button></div>
+          <div class="buttons"><button type="button" class="btn btn-ghost" (click)="passwordFor.set(null)">{{ 'Cancel' | t }}</button><button class="btn btn-primary" [disabled]="pf.invalid">{{ 'Set password' | t }}</button></div>
         </form>
       </div>
     }
@@ -117,19 +118,19 @@ export class UsersPage {
   openNew() { this.n = { displayName: '', email: '', role: 'Admin', password: newPassword() }; this.error.set(null); this.showNew.set(true); }
   async create() {
     const { email, password } = this.n;
-    if (await this.run(() => firstValueFrom(this.http.post(this.base, this.n)), `User ${email} created. Temporary password: ${password}`)) this.showNew.set(false);
+    if (await this.run(() => firstValueFrom(this.http.post(this.base, this.n)), tr('User {email} created. Temporary password: {password}', { email, password }))) this.showNew.set(false);
   }
   openPassword(u: StaffUser) { this.resetPw = newPassword(); this.error.set(null); this.passwordFor.set(u); }
   async setPassword(u: StaffUser) {
     const pw = this.resetPw;
-    if (await this.run(() => firstValueFrom(this.http.post(`${this.base}/${u.id}/password`, { password: pw })), `New temporary password for ${u.email}: ${pw}`)) this.passwordFor.set(null);
+    if (await this.run(() => firstValueFrom(this.http.post(`${this.base}/${u.id}/password`, { password: pw })), tr('New temporary password for {email}: {password}', { email: u.email, password: pw }))) this.passwordFor.set(null);
   }
   resetMfa(u: StaffUser) {
-    if (!confirm(`Reset two-factor sign-in for ${u.displayName}? They set it up again at their next sign-in.`)) return;
-    this.run(() => firstValueFrom(this.http.post(`${this.base}/${u.id}/reset-mfa`, {})), `Two-factor sign-in reset for ${u.email}.`);
+    if (!confirm(tr('Reset two-factor sign-in for {name}? They set it up again at their next sign-in.', { name: u.displayName }))) return;
+    this.run(() => firstValueFrom(this.http.post(`${this.base}/${u.id}/reset-mfa`, {})), tr('Two-factor sign-in reset for {email}.', { email: u.email }));
   }
   setDisabled(u: StaffUser, disabled: boolean) {
-    if (disabled && !confirm(`Disable ${u.displayName}? They can no longer sign in.`)) return;
-    this.run(() => firstValueFrom(this.http.post(`${this.base}/${u.id}/${disabled ? 'disable' : 'enable'}`, {})), `${u.email} ${disabled ? 'disabled' : 'enabled'}.`);
+    if (disabled && !confirm(tr('Disable {name}? They can no longer sign in.', { name: u.displayName }))) return;
+    this.run(() => firstValueFrom(this.http.post(`${this.base}/${u.id}/${disabled ? 'disable' : 'enable'}`, {})), tr(disabled ? '{email} disabled.' : '{email} enabled.', { email: u.email }));
   }
 }

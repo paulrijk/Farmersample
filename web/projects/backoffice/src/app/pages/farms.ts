@@ -3,43 +3,44 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FarmSummary, StaffApi, publicSiteUrl } from '../staff-api';
+import { TPipe, tr, trServer } from '../../../../../shared/i18n';
 
 const PURPOSES: [string, string][] = [
   ['PublicProfile', 'Public profile (required to publish)'], ['Photos', 'Photos (signed form needed for photos of people)'],
-  ['FamilyStory', 'Family story'], ['PriceShare', "Show the farmer's share of the price"], ['LegalName', 'Show legal / plantation name'],
+  ['FamilyStory', 'Family story'], ['PriceShare', 'Show the farmer’s share of the price'], ['LegalName', 'Show legal / plantation name'],
 ];
 
 @Component({
   selector: 'bo-farms',
-  imports: [RouterLink, FormsModule],
+  imports: [TPipe, RouterLink, FormsModule],
   template: `
-    <div class="head"><h1>Farms</h1><a routerLink="/farms/new" class="btn btn-primary">New farm</a></div>
+    <div class="head"><h1>{{ 'Farms' | t }}</h1><a routerLink="/farms/new" class="btn btn-primary">{{ 'New farm' | t }}</a></div>
     @if (message()) { <p [class]="messageKind()" role="status">{{ message() }}</p> }
     <div class="table-wrap card">
       <table>
-        <thead><tr><th>Farm</th><th>Code</th><th>Farmer</th><th>Region</th><th>Consent</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>{{ 'Farm' | t }}</th><th>{{ 'Code' | t }}</th><th>{{ 'Farmer' | t }}</th><th>{{ 'Region' | t }}</th><th>{{ 'Consent' | t }}</th><th>{{ 'Status' | t }}</th><th></th></tr></thead>
         <tbody>
           @for (f of farms(); track f.id) {
             <tr>
               <td><strong>{{ f.name }}</strong></td>
               <td><code>{{ f.code }}</code></td>
               <td>{{ f.farmerName }}</td>
-              <td>{{ f.region }}</td>
-              <td>@if (f.hasPublicProfileConsent) { <span class="chip">Recorded</span> } @else { <span class="chip chip-cinnamon">Missing</span> }</td>
-              <td><span class="chip" [class.chip-gold]="f.status !== 'Published'">{{ f.status }}</span></td>
+              <td>{{ f.region | t }}</td>
+              <td>@if (f.hasPublicProfileConsent) { <span class="chip">{{ 'Recorded' | t }}</span> } @else { <span class="chip chip-cinnamon">{{ 'Missing' | t }}</span> }</td>
+              <td><span class="chip" [class.chip-gold]="f.status !== 'Published'">{{ f.status | t }}</span></td>
               <td class="actions">
-                <button class="btn btn-ghost sm" (click)="consentFor.set(f)">Record consent</button>
-                <a class="btn btn-ghost sm" [routerLink]="['/farms', f.id, 'photos']">Photos</a>
-                <a class="btn btn-ghost sm" routerLink="/labels" [queryParams]="{ farm: f.code }">Sign label</a>
+                <button class="btn btn-ghost sm" (click)="consentFor.set(f)">{{ 'Record consent' | t }}</button>
+                <a class="btn btn-ghost sm" [routerLink]="['/farms', f.id, 'photos']">{{ 'Photos' | t }}</a>
+                <a class="btn btn-ghost sm" routerLink="/labels" [queryParams]="{ farm: f.code }">{{ 'Sign label' | t }}</a>
                 @if (f.status === 'Published') {
-                  <a class="btn btn-ghost sm" [href]="site + '/farms/' + f.code" target="_blank" rel="noopener">View</a>
-                  <button class="btn btn-ghost sm" (click)="unpublish(f)">Unpublish</button>
+                  <a class="btn btn-ghost sm" [href]="site + '/farms/' + f.code" target="_blank" rel="noopener">{{ 'View' | t }}</a>
+                  <button class="btn btn-ghost sm" (click)="unpublish(f)">{{ 'Unpublish' | t }}</button>
                 } @else {
-                  <button class="btn btn-primary sm" (click)="publish(f)" [disabled]="!f.hasPublicProfileConsent" [title]="f.hasPublicProfileConsent ? '' : 'Record consent first'">Publish</button>
+                  <button class="btn btn-primary sm" (click)="publish(f)" [disabled]="!f.hasPublicProfileConsent" [title]="f.hasPublicProfileConsent ? '' : 'Record consent first'">{{ 'Publish' | t }}</button>
                 }
               </td>
             </tr>
-          } @empty { <tr><td colspan="7" class="muted">No farms yet.</td></tr> }
+          } @empty { <tr><td colspan="7" class="muted">{{ 'No farms yet.' | t }}</td></tr> }
         </tbody>
       </table>
     </div>
@@ -47,24 +48,24 @@ const PURPOSES: [string, string][] = [
     @if (consentFor(); as f) {
       <div class="overlay" (click)="consentFor.set(null)">
         <form class="card dialog" (click)="$event.stopPropagation()" (ngSubmit)="saveConsent(f)" role="dialog" aria-labelledby="consent-title">
-          <h2 id="consent-title">Consent — {{ f.farmerName }}</h2>
-          <p class="muted">Record what the farmer agreed to, in their language. Keep the signed form.</p>
-          <fieldset><legend>Purposes</legend>
+          <h2 id="consent-title">{{ 'Consent' | t }} — {{ f.farmerName }}</h2>
+          <p class="muted">{{ 'Record what the farmer agreed to, in their language. Keep the signed form.' | t }}</p>
+          <fieldset><legend>{{ 'Purposes' | t }}</legend>
             @for (p of purposes; track p[0]) {
-              <label class="check"><input type="checkbox" [name]="p[0]" [(ngModel)]="consent.purposes[p[0]]"> {{ p[1] }}</label>
+              <label class="check"><input type="checkbox" [name]="p[0]" [(ngModel)]="consent.purposes[p[0]]"> {{ p[1] | t }}</label>
             }
           </fieldset>
           <div class="row">
-            <div class="field"><label for="lang">Language</label>
-              <select id="lang" name="lang" [(ngModel)]="consent.language"><option value="si">Sinhala</option><option value="ta">Tamil</option><option value="en">English</option></select></div>
-            <div class="field"><label for="ver">Consent text version</label><input id="ver" name="ver" [(ngModel)]="consent.version" required></div>
+            <div class="field"><label for="lang">{{ 'Language' | t }}</label>
+              <select id="lang" name="lang" [(ngModel)]="consent.language"><option value="si">{{ 'Sinhala' | t }}</option><option value="ta">{{ 'Tamil' | t }}</option><option value="en">{{ 'English' | t }}</option></select></div>
+            <div class="field"><label for="ver">{{ 'Consent text version' | t }}</label><input id="ver" name="ver" [(ngModel)]="consent.version" required></div>
           </div>
           <div class="row">
-            <div class="field"><label for="ev">Evidence</label>
-              <select id="ev" name="ev" [(ngModel)]="consent.evidence"><option value="SignedFormPhoto">Photo of signed form</option><option value="AgentReadAloud">Read aloud by agent (fallback)</option></select></div>
-            <div class="field"><label for="by">Obtained by</label><input id="by" name="by" [(ngModel)]="consent.obtainedBy" required></div>
+            <div class="field"><label for="ev">{{ 'Evidence' | t }}</label>
+              <select id="ev" name="ev" [(ngModel)]="consent.evidence"><option value="SignedFormPhoto">{{ 'Photo of signed form' | t }}</option><option value="AgentReadAloud">{{ 'Read aloud by agent (fallback)' | t }}</option></select></div>
+            <div class="field"><label for="by">{{ 'Obtained by' | t }}</label><input id="by" name="by" [(ngModel)]="consent.obtainedBy" required></div>
           </div>
-          <div class="buttons"><button type="button" class="btn btn-ghost" (click)="consentFor.set(null)">Cancel</button><button class="btn btn-primary">Save consent</button></div>
+          <div class="buttons"><button type="button" class="btn btn-ghost" (click)="consentFor.set(null)">{{ 'Cancel' | t }}</button><button class="btn btn-primary">{{ 'Save consent' | t }}</button></div>
         </form>
       </div>
     }
@@ -107,13 +108,13 @@ export class FarmsPage {
   private say(text: string, ok = true) { this.message.set(text); this.messageKind.set(ok ? 'form-ok' : 'form-error'); }
 
   async publish(f: FarmSummary) {
-    try { await firstValueFrom(this.api.publish(f.id)); this.say(`${f.name} is now public.`); }
-    catch (e: any) { this.say(e?.error?.detail ?? 'Could not publish.', false); }
+    try { await firstValueFrom(this.api.publish(f.id)); this.say(tr('{name} is now public.', { name: f.name })); }
+    catch (e: any) { this.say(e?.error?.detail ? trServer(e.error.detail) : tr('Could not publish.'), false); }
     await this.load();
   }
 
   async unpublish(f: FarmSummary) {
-    await firstValueFrom(this.api.unpublish(f.id)); this.say(`${f.name} is no longer public (visible within a minute).`); await this.load();
+    await firstValueFrom(this.api.unpublish(f.id)); this.say(tr('{name} is no longer public (visible within a minute).', { name: f.name })); await this.load();
   }
 
   async saveConsent(f: FarmSummary) {
@@ -123,6 +124,6 @@ export class FarmsPage {
       language: c.language, consentTextVersion: c.version, evidence: c.evidence, obtainedBy: c.obtainedBy,
     }));
     this.consentFor.set(null); this.consent = this.blankConsent();
-    this.say(`Consent recorded for ${f.farmerName}.`); await this.load();
+    this.say(tr('Consent recorded for {name}.', { name: f.farmerName })); await this.load();
   }
 }

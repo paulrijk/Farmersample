@@ -1,82 +1,82 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 import { FarmApi } from '../farm-api';
 import { SampleRequestForm } from '../components/sample-request-form';
-import { PublicLot, kg, money, monthNames } from '../../../../../shared/api';
+import { MONTHS, PublicLot, kg, money } from '../../../../../shared/api';
+import { FsDatePipe, TPipe, tr } from '../../../../../shared/i18n';
 
 type State = { status: 'loading' } | { status: 'missing' } | { status: 'ok'; lot: PublicLot };
 
 @Component({
   selector: 'fs-lot',
-  imports: [RouterLink, SampleRequestForm, DatePipe],
+  imports: [TPipe, RouterLink, SampleRequestForm, FsDatePipe],
   template: `
     <div class="container page">
       @switch (state().status) {
-        @case ('loading') { <p class="muted">Loading…</p> }
+        @case ('loading') { <p class="muted">{{ 'Loading…' | t }}</p> }
         @case ('missing') {
-          <h1>Lot not available</h1>
-          <p>This lot is not (or no longer) offered. It may be sold out or expired.</p>
-          <a routerLink="/" fragment="lots" class="btn btn-primary">See current lots</a>
+          <h1>{{ 'Lot not available' | t }}</h1>
+          <p>{{ 'This lot is not (or no longer) offered. It may be sold out or expired.' | t }}</p>
+          <a routerLink="/" fragment="lots" class="btn btn-primary">{{ 'See current lots' | t }}</a>
         }
         @case ('ok') {
           @let l = lot()!;
-          <p class="origin">Lot · <span class="code">{{ l.code }}</span></p>
-          <h1>{{ l.product }} · {{ l.grade }}</h1>
-          <p class="lead">{{ kgs(l.volumeKg) }} from {{ l.farms.length === 1 ? 'one producer' : l.farms.length + ' producers' }} in Sri Lanka ·
-            indicative {{ price(l.priceMinPerKg, l.currency) }}–{{ price(l.priceMaxPerKg, l.currency) }} per kg, {{ l.incoterm }}</p>
+          <p class="origin">{{ 'Lot ·' | t }} <span class="code">{{ l.code }}</span></p>
+          <h1>{{ l.product | t }} · {{ l.grade }}</h1>
+          <p class="lead">{{ (l.farms.length === 1 ? '{volume} from one producer in Sri Lanka · indicative {min}–{max} per kg, {terms}' : '{volume} from {n} producers in Sri Lanka · indicative {min}–{max} per kg, {terms}')
+              | t: { volume: kgs(l.volumeKg), n: l.farms.length, min: price(l.priceMinPerKg, l.currency), max: price(l.priceMaxPerKg, l.currency), terms: l.incoterm } }}</p>
           <div class="layout">
             <div>
               @if (l.photos.length) {
                 <div class="photos" [class.single]="l.photos.length === 1">
                   @for (ph of l.photos; track ph.url) {
-                    <figure><img [src]="ph.url" [width]="ph.width" [height]="ph.height" [alt]="ph.caption ?? l.product" loading="lazy">@if (ph.caption) { <figcaption>{{ ph.caption }}</figcaption> }</figure>
+                    <figure><img [src]="ph.url" [width]="ph.width" [height]="ph.height" [alt]="ph.caption ?? (l.product | t)" loading="lazy">@if (ph.caption) { <figcaption>{{ ph.caption }}</figcaption> }</figure>
                   }
                 </div>
               }
               <section class="card verified">
-                <h2>Graded at our hub <span class="chip chip-teal">Verified by FarmerSample</span></h2>
+                <h2>{{ 'Graded at our hub' | t }} <span class="chip chip-teal">{{ 'Verified by FarmerSample' | t }}</span></h2>
                 @if (l.hubGrading; as g) {
                   <dl class="facts">
-                    <dt>Grade</dt><dd>{{ g.grade }}</dd>
-                    @if (g.densityGramsPerLitre) { <dt>Density</dt><dd>{{ g.densityGramsPerLitre }} g/L</dd> }
-                    @if (g.moisturePercent !== null) { <dt>Moisture</dt><dd>{{ g.moisturePercent }}%</dd> }
-                    @if (g.cleanliness) { <dt>Cleanliness</dt><dd>{{ g.cleanliness }}</dd> }
-                    <dt>Graded on</dt><dd>{{ g.gradedOn | date: 'd MMM y' }}</dd>
+                    <dt>{{ 'Grade' | t }}</dt><dd>{{ g.grade }}</dd>
+                    @if (g.densityGramsPerLitre) { <dt>{{ 'Density' | t }}</dt><dd>{{ g.densityGramsPerLitre }} g/L</dd> }
+                    @if (g.moisturePercent !== null) { <dt>{{ 'Moisture' | t }}</dt><dd>{{ g.moisturePercent }}%</dd> }
+                    @if (g.cleanliness) { <dt>{{ 'Cleanliness' | t }}</dt><dd>{{ g.cleanliness | t }}</dd> }
+                    <dt>{{ 'Graded on' | t }}</dt><dd>{{ g.gradedOn | fsDate }}</dd>
                   </dl>
                   <p class="muted small">
-                    @if (l.bundled) { Measured on the combined sample, mixed in proportion to each producer's volume. Sealed samples are taken from this same mix. }
-                    @else { Measured on the producer's sample. Sealed samples are taken from this same sample. }
-                    Lab reports (residues, aflatoxin) are added when a buyer is serious about the lot.
+                    @if (l.bundled) { {{ 'Measured on the combined sample, mixed in proportion to each producer’s volume. Sealed samples are taken from this same mix.' | t }} }
+                    @else { {{ 'Measured on the producer’s sample. Sealed samples are taken from this same sample.' | t }} }
+                    {{ 'Lab reports (residues, aflatoxin) are added when a buyer is serious about the lot.' | t }}
                   </p>
-                } @else { <p class="muted">Grading in progress.</p> }
+                } @else { <p class="muted">{{ 'Grading in progress.' | t }}</p> }
               </section>
 
-              <h2>Producers</h2>
+              <h2>{{ 'Producers' | t }}</h2>
               <table class="farms">
-                <thead><tr><th>Producer</th><th>Region</th><th>Share of lot</th></tr></thead>
+                <thead><tr><th>{{ 'Producer' | t }}</th><th>{{ 'Region' | t }}</th><th>{{ 'Share of lot' | t }}</th></tr></thead>
                 <tbody>
                   @for (f of l.farms; track f.code) {
-                    <tr><td><a [routerLink]="['/farms', f.code]">{{ f.name }}</a></td><td>{{ f.region }}</td><td>{{ f.sharePercent }}%</td></tr>
+                    <tr><td><a [routerLink]="['/farms', f.code]">{{ f.name }}</a></td><td>{{ f.region | t }}</td><td>{{ f.sharePercent }}%</td></tr>
                   }
                 </tbody>
               </table>
 
-              <h2>Offer details</h2>
+              <h2>{{ 'Offer details' | t }}</h2>
               <dl class="facts">
-                <dt>Volume</dt><dd>{{ kgs(l.volumeKg) }} <span class="muted">(producer-supplied)</span></dd>
-                <dt>Harvest</dt><dd>{{ months(l.harvestMonths) || '—' }} <span class="muted">(producer-supplied)</span></dd>
-                <dt>Indicative price</dt><dd>{{ price(l.priceMinPerKg, l.currency) }}–{{ price(l.priceMaxPerKg, l.currency) }} per kg</dd>
-                <dt>Delivery terms</dt><dd>{{ l.incoterm }}</dd>
-                <dt>Offer valid until</dt><dd>{{ l.validUntil | date: 'd MMM y' }}</dd>
+                <dt>{{ 'Volume' | t }}</dt><dd>{{ kgs(l.volumeKg) }} <span class="muted">{{ '(producer-supplied)' | t }}</span></dd>
+                <dt>{{ 'Harvest' | t }}</dt><dd>{{ months(l.harvestMonths) || '—' }} <span class="muted">{{ '(producer-supplied)' | t }}</span></dd>
+                <dt>{{ 'Indicative price' | t }}</dt><dd>{{ price(l.priceMinPerKg, l.currency) }}–{{ price(l.priceMaxPerKg, l.currency) }} {{ 'per kg' | t }}</dd>
+                <dt>{{ 'Delivery terms' | t }}</dt><dd>{{ l.incoterm }}</dd>
+                <dt>{{ 'Offer valid until' | t }}</dt><dd>{{ l.validUntil | fsDate }}</dd>
               </dl>
             </div>
             <aside class="card">
-              <h3>Order a sample of this lot</h3>
-              <p class="muted small">We send a sealed, numbered sample from this lot. Paid sample ordering opens in 2027; until then we confirm each request by e-mail.</p>
+              <h3>{{ 'Order a sample of this lot' | t }}</h3>
+              <p class="muted small">{{ 'We send a sealed, numbered sample from this lot. Paid sample ordering opens in 2027; until then we confirm each request by e-mail.' | t }}</p>
               <fs-sample-request-form [lotCode]="l.code" />
             </aside>
           </div>
@@ -110,7 +110,7 @@ export class LotPage {
   private api = inject(FarmApi);
   private title = inject(Title);
   code = input.required<string>();
-  protected months = monthNames;
+  protected months = (m: number[]) => m.map(x => tr(MONTHS[x - 1])).join(', ');
   protected kgs = kg;
   protected price = money;
 

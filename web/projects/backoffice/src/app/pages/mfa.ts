@@ -4,30 +4,31 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { toDataURL } from 'qrcode';
 import { Auth } from '../auth';
+import { TPipe, tr } from '../../../../../shared/i18n';
 
 @Component({
   selector: 'bo-mfa',
-  imports: [FormsModule],
+  imports: [TPipe, FormsModule],
   template: `
-    <h1>Two-factor sign-in</h1>
+    <h1>{{ 'Two-factor sign-in' | t }}</h1>
     @if (auth.user()?.mfaEnabled && auth.user()?.mfaSatisfied) {
-      <p class="form-ok">Two-factor sign-in is active for your account.</p>
+      <p class="form-ok">{{ 'Two-factor sign-in is active for your account.' | t }}</p>
     } @else {
       <ol class="steps">
-        <li>Install an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password…).</li>
-        <li>Scan this QR code, or type the key by hand.</li>
-        <li>Enter the 6-digit code the app shows.</li>
+        <li>{{ 'Install an authenticator app (Microsoft Authenticator, Google Authenticator, 1Password…).' | t }}</li>
+        <li>{{ 'Scan this QR code, or type the key by hand.' | t }}</li>
+        <li>{{ 'Enter the 6-digit code the app shows.' | t }}</li>
       </ol>
       @if (qr()) {
         <div class="card setup">
-          <img [src]="qr()" width="200" height="200" alt="QR code for your authenticator app">
-          <div><p class="muted">Key</p><code>{{ key() }}</code></div>
+          <img [src]="qr()" width="200" height="200" [alt]="'QR code for your authenticator app' | t">
+          <div><p class="muted">{{ 'Key' | t }}</p><code>{{ key() }}</code></div>
         </div>
       }
       <form (ngSubmit)="enable()" class="code-form">
-        <div class="field"><label for="code">Code</label><input id="code" name="code" [(ngModel)]="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
+        <div class="field"><label for="code">{{ 'Code' | t }}</label><input id="code" name="code" [(ngModel)]="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
         @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
-        <button class="btn btn-primary">Turn on two-factor sign-in</button>
+        <button class="btn btn-primary">{{ 'Turn on two-factor sign-in' | t }}</button>
       </form>
     }
   `,
@@ -54,6 +55,6 @@ export class MfaPage implements OnInit {
   async enable() {
     this.error.set(null);
     const r = await firstValueFrom(this.http.post<{ status: string }>('/api/v1/auth/mfa/enable', { code: this.code }));
-    if (r.status === 'ok') await this.auth.refresh(); else this.error.set('That code is not valid. Check the time on your phone and try again.');
+    if (r.status === 'ok') await this.auth.refresh(); else this.error.set(tr('That code is not valid. Check the time on your phone and try again.'));
   }
 }

@@ -1,27 +1,28 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PublicLot, kg, money } from '../../../../../shared/api';
+import { TPipe, tr } from '../../../../../shared/i18n';
 
 @Component({
   selector: 'fs-lot-card',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   template: `
     @let l = lot();
     <article class="card lot-card">
       @if (l.photos[0]; as ph) { <a [routerLink]="['/lots', l.code]" class="photo" tabindex="-1" aria-hidden="true"><img [src]="ph.url" alt="" loading="lazy" width="400" height="170"></a> }
       <div class="top">
-        <span class="chip chip-cinnamon">{{ l.product }}</span>
-        @if (l.hubGrading) { <span class="chip chip-teal" title="Graded at the FarmerSample hub">Hub graded</span> }
+        <span class="chip chip-cinnamon">{{ l.product | t }}</span>
+        @if (l.hubGrading) { <span class="chip chip-teal" [title]="'Graded at the FarmerSample hub' | t">{{ 'Hub graded' | t }}</span> }
       </div>
-      <h3><a [routerLink]="['/lots', l.code]">{{ l.product }} · {{ l.grade }}</a></h3>
-      <p class="origin">{{ regions() }}, Sri Lanka</p>
+      <h3><a [routerLink]="['/lots', l.code]">{{ l.product | t }} · {{ l.grade }}</a></h3>
+      <p class="origin">{{ regions() }}, {{ 'Sri Lanka' | t }}</p>
       <dl>
-        <div><dt>Volume</dt><dd>{{ kgs(l.volumeKg) }}</dd></div>
-        <div><dt>Indicative price</dt><dd>{{ price(l.priceMinPerKg, l.currency) }}–{{ price(l.priceMaxPerKg, l.currency) }}/kg</dd></div>
-        <div><dt>Terms</dt><dd>{{ l.incoterm }}</dd></div>
-        <div><dt>Producers</dt><dd>{{ l.farms.length }}@if (l.bundled) { · combined lot }</dd></div>
+        <div><dt>{{ 'Volume' | t }}</dt><dd>{{ kgs(l.volumeKg) }}</dd></div>
+        <div><dt>{{ 'Indicative price' | t }}</dt><dd>{{ price(l.priceMinPerKg, l.currency) }}–{{ price(l.priceMaxPerKg, l.currency) }}/kg</dd></div>
+        <div><dt>{{ 'Terms' | t }}</dt><dd>{{ l.incoterm }}</dd></div>
+        <div><dt>{{ 'Producers' | t }}</dt><dd>{{ l.farms.length }}@if (l.bundled) { {{ '· combined lot' | t }} }</dd></div>
       </dl>
-      <a class="btn btn-primary" [routerLink]="['/lots', l.code]">View lot & order sample</a>
+      <a class="btn btn-primary" [routerLink]="['/lots', l.code]">{{ 'View lot & order sample' | t }}</a>
     </article>
   `,
   styles: `
@@ -38,7 +39,7 @@ import { PublicLot, kg, money } from '../../../../../shared/api';
 })
 export class LotCard {
   lot = input.required<PublicLot>();
-  protected regions = () => [...new Set(this.lot().farms.map(f => f.region))].join(' & ');
+  protected regions = () => [...new Set(this.lot().farms.map(f => tr(f.region)))].join(' & ');
   protected kgs = kg;
   protected price = money;
 }

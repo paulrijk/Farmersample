@@ -1,63 +1,60 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FarmPhoto, StaffApi, errorText } from '../staff-api';
+import { FsDatePipe, TPipe, trServer } from '../../../../../shared/i18n';
 
 @Component({
   selector: 'bo-farm-photos',
-  imports: [FormsModule, RouterLink, DatePipe],
+  imports: [TPipe, FormsModule, RouterLink, FsDatePipe],
   template: `
     @if (kind() === 'lot') {
-      <p class="muted"><a routerLink="/lots">Lots</a> / <a [routerLink]="['/lots', id()]">{{ title() }}</a></p>
-      <h1>Photos — {{ title() }}</h1>
-      <p class="muted">Photos of the product itself: the graded sample, the bags, the drying floor. Buyers see a photo after it is reviewed
-        and the lot is published. No recognisable people here; photos of people belong with the farm, where consent is recorded.
-        Buyers get a re-encoded copy without location or camera data; the original stays private.</p>
+      <p class="muted"><a routerLink="/lots">{{ 'Lots' | t }}</a> / <a [routerLink]="['/lots', id()]">{{ title() }}</a></p>
+      <h1>{{ 'Photos' | t }} — {{ title() }}</h1>
+      <p class="muted">{{ 'Photos of the product itself: the graded sample, the bags, the drying floor. Buyers see a photo after it is reviewed and the lot is published. No recognisable people here; photos of people belong with the farm, where consent is recorded. Buyers get a re-encoded copy without location or camera data; the original stays private.' | t }}</p>
     } @else {
-      <p class="muted"><a routerLink="/farms">Farms</a> / {{ title() }}</p>
-      <h1>Photos — {{ title() }}</h1>
-      <p class="muted">Buyers only see a photo after it is reviewed, and only if the farmer gave photo consent with a signed form.
-        They get a re-encoded copy without location or camera data; the original stays private.</p>
+      <p class="muted"><a routerLink="/farms">{{ 'Farms' | t }}</a> / {{ title() }}</p>
+      <h1>{{ 'Photos' | t }} — {{ title() }}</h1>
+      <p class="muted">{{ 'Buyers only see a photo after it is reviewed, and only if the farmer gave photo consent with a signed form. They get a re-encoded copy without location or camera data; the original stays private.' | t }}</p>
     }
 
     <form class="card upload" (ngSubmit)="upload()">
-      <div class="field"><label for="ph-file">Photo (JPEG, PNG or WebP, max 15 MB)</label>
+      <div class="field"><label for="ph-file">{{ 'Photo (JPEG, PNG or WebP, max 15 MB)' | t }}</label>
         <input id="ph-file" name="file" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" (change)="pick($event)"></div>
-      <div class="field"><label for="ph-cap">Caption <span class="muted">(shown to buyers)</span></label><input id="ph-cap" name="cap" [(ngModel)]="caption" maxlength="300" [placeholder]="kind() === 'lot' ? 'e.g. The graded sample of this lot' : 'e.g. Drying pepper on the estate'"></div>
-      @if (kind() === 'farm') { <label class="check"><input type="checkbox" name="people" [(ngModel)]="showsPeople"> Recognisable people are in this photo</label> }
+      <div class="field"><label for="ph-cap">{{ 'Caption' | t }} <span class="muted">{{ '(shown to buyers)' | t }}</span></label><input id="ph-cap" name="cap" [(ngModel)]="caption" maxlength="300" [placeholder]="kind() === 'lot' ? 'e.g. The graded sample of this lot' : 'e.g. Drying pepper on the estate'"></div>
+      @if (kind() === 'farm') { <label class="check"><input type="checkbox" name="people" [(ngModel)]="showsPeople"> {{ 'Recognisable people are in this photo' | t }}</label> }
       @if (uploadError()) { <p class="form-error" role="alert">{{ uploadError() }}</p> }
-      <button class="btn btn-primary" [disabled]="!file || busy()">{{ busy() ? 'Uploading…' : 'Upload' }}</button>
+      <button class="btn btn-primary" [disabled]="!file || busy()">{{ (busy() ? 'Uploading…' : 'Upload') | t }}</button>
     </form>
 
     <div class="grid">
       @for (p of photos(); track p.id) {
         <article class="card photo">
-          <img [src]="p.imageUrl"  [alt]="p.caption ?? 'Photo'" loading="lazy">
+          <img [src]="p.imageUrl"  [alt]="p.caption ?? ('Photo' | t)" loading="lazy">
           <div class="meta">
             <div class="chips">
-              <span class="chip" [class.chip-gold]="p.status === 'PendingReview'" [class.chip-cinnamon]="p.status === 'Rejected'">{{ statusText(p.status) }}</span>
-              @if (p.showsPeople) { <span class="chip chip-teal">People</span> }
-              @if (p.visibleToBuyers) { <span class="chip">Visible to buyers</span> }
+              <span class="chip" [class.chip-gold]="p.status === 'PendingReview'" [class.chip-cinnamon]="p.status === 'Rejected'">{{ statusText(p.status) | t }}</span>
+              @if (p.showsPeople) { <span class="chip chip-teal">{{ 'People' | t }}</span> }
+              @if (p.visibleToBuyers) { <span class="chip">{{ 'Visible to buyers' | t }}</span> }
             </div>
             @if (p.caption) { <p>{{ p.caption }}</p> }
-            @if (!p.visibleToBuyers && p.notVisibleBecause) { <p class="muted small">Not visible: {{ p.notVisibleBecause }}</p> }
-            <p class="muted small">Uploaded {{ p.uploadedAt | date: 'd MMM y' }} by {{ p.uploadedBy }}@if (p.reviewedBy) { · reviewed by {{ p.reviewedBy }} }@if (p.reviewNote) { · "{{ p.reviewNote }}" }</p>
+            @if (!p.visibleToBuyers && p.notVisibleBecause) { <p class="muted small">{{ 'Not visible:' | t }} {{ server(p.notVisibleBecause) }}</p> }
+            <p class="muted small">{{ 'Uploaded {date} by {name}' | t: { date: (p.uploadedAt | fsDate), name: p.uploadedBy } }}@if (p.reviewedBy) { · {{ 'reviewed by {name}' | t: { name: p.reviewedBy } }} }@if (p.reviewNote) { · "{{ p.reviewNote }}" }</p>
             @if (reviewing() === p.id) {
               <div class="review">
-                <label class="check"><input type="checkbox" name="chk" [(ngModel)]="checked"> I checked: no @if (kind() === 'lot') { recognisable people, } names, signboards, number plates or phone numbers are readable</label>
-                <div class="field"><label [for]="'note' + p.id">Note <span class="muted">(required when rejecting)</span></label><input [id]="'note' + p.id" [name]="'note' + p.id" [(ngModel)]="note"></div>
+                <label class="check"><input type="checkbox" name="chk" [(ngModel)]="checked"> {{ (kind() === 'lot' ? 'I checked: no recognisable people, names, signboards, number plates or phone numbers are readable' : 'I checked: no names, signboards, number plates or phone numbers are readable') | t }}</label>
+                <div class="field"><label [for]="'note' + p.id">{{ 'Note' | t }} <span class="muted">{{ '(required when rejecting)' | t }}</span></label><input [id]="'note' + p.id" [name]="'note' + p.id" [(ngModel)]="note"></div>
                 @if (reviewError()) { <p class="form-error" role="alert">{{ reviewError() }}</p> }
                 <div class="buttons">
-                  <button class="btn btn-ghost sm" (click)="review(p, false)">Reject</button>
-                  <button class="btn btn-primary sm" (click)="review(p, true)" [disabled]="!checked">Mark buyer-safe</button>
+                  <button class="btn btn-ghost sm" (click)="review(p, false)">{{ 'Reject' | t }}</button>
+                  <button class="btn btn-primary sm" (click)="review(p, true)" [disabled]="!checked">{{ 'Mark buyer-safe' | t }}</button>
                 </div>
               </div>
-            } @else { <button class="btn btn-ghost sm" (click)="startReview(p)">{{ p.status === 'PendingReview' ? 'Review' : 'Review again' }}</button> }
+            } @else { <button class="btn btn-ghost sm" (click)="startReview(p)">{{ (p.status === 'PendingReview' ? 'Review' : 'Review again') | t }}</button> }
           </div>
         </article>
-      } @empty { <p class="muted">No photos yet.</p> }
+      } @empty { <p class="muted">{{ 'No photos yet.' | t }}</p> }
     </div>
   `,
   styles: `
@@ -89,6 +86,7 @@ export class FarmPhotosPage implements OnInit {
     await this.load();
   }
   private async load() { this.photos.set(await firstValueFrom(this.kind() === 'lot' ? this.api.lotPhotos(this.id()) : this.api.photos(this.id()))); }
+  protected server = trServer;
   protected statusText = (s: string) => ({ PendingReview: 'Needs review', BuyerSafe: 'Buyer-safe', Rejected: 'Rejected' } as Record<string, string>)[s] ?? s;
 
   pick(e: Event) { this.file = (e.target as HTMLInputElement).files?.[0] ?? null; }

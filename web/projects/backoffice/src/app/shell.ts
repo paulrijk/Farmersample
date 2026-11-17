@@ -1,34 +1,36 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './auth';
+import { LanguageSwitch, TPipe } from '../../../../shared/i18n';
 
 @Component({
   selector: 'bo-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [TPipe, LanguageSwitch, RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <div class="layout">
       <aside class="side on-dark">
-        <a routerLink="/farms" class="brand"><img src="brand/wordmark-reversed.svg" alt="FarmerSample.com" width="200" height="20"></a>
-        <p class="sub">Back office</p>
+        <a routerLink="/farms" class="brand"><img src="brand/wordmark-reversed.svg" [alt]="'FarmerSample.com' | t" width="200" height="20"></a>
+        <p class="sub">{{ 'Back office' | t }}</p>
         <nav>
-          <a routerLink="/farms" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Farms</a>
-          <a routerLink="/farms/new" routerLinkActive="active">New farm</a>
-          <a routerLink="/sample-batches" routerLinkActive="active">Sample batches</a>
-          <a routerLink="/lots" routerLinkActive="active">Lots</a>
-          <a routerLink="/labels" routerLinkActive="active">QR labels</a>
-          <a routerLink="/sample-requests" routerLinkActive="active">Sample requests</a>
-          @if (auth.user()?.roles?.includes('Admin')) { <a routerLink="/users" routerLinkActive="active">Users</a> }
-          <a routerLink="/mfa" routerLinkActive="active">Two-factor sign-in</a>
-          <a routerLink="/password" routerLinkActive="active">Change password</a>
+          <a routerLink="/farms" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'Farms' | t }}</a>
+          <a routerLink="/farms/new" routerLinkActive="active">{{ 'New farm' | t }}</a>
+          <a routerLink="/sample-batches" routerLinkActive="active">{{ 'Sample batches' | t }}</a>
+          <a routerLink="/lots" routerLinkActive="active">{{ 'Lots' | t }}</a>
+          <a routerLink="/labels" routerLinkActive="active">{{ 'QR labels' | t }}</a>
+          <a routerLink="/sample-requests" routerLinkActive="active">{{ 'Sample requests' | t }}</a>
+          @if (auth.user()?.roles?.includes('Admin')) { <a routerLink="/users" routerLinkActive="active">{{ 'Users' | t }}</a> }
+          <a routerLink="/mfa" routerLinkActive="active">{{ 'Two-factor sign-in' | t }}</a>
+          <a routerLink="/password" routerLinkActive="active">{{ 'Change password' | t }}</a>
         </nav>
+        <fs-language-switch class="lang" />
         <div class="me">
           <p>{{ auth.user()?.displayName }}<br><span>{{ auth.user()?.email }}</span></p>
-          <button class="btn btn-ghost light" (click)="logout()">Sign out</button>
+          <button class="btn btn-ghost light" (click)="logout()">{{ 'Sign out' | t }}</button>
         </div>
       </aside>
       <main>
         @if (auth.user() && !auth.user()!.mfaEnabled) {
-          <p class="banner">Two-factor sign-in is not set up. It is required outside local development. <a routerLink="/mfa">Set it up now</a>.</p>
+          <p class="banner">{{ 'Two-factor sign-in is not set up. It is required outside local development.' | t }} <a routerLink="/mfa">{{ 'Set it up now' | t }}</a>.</p>
         }
         <router-outlet />
       </main>
@@ -44,7 +46,8 @@ import { Auth } from './auth';
     nav a { color: var(--color-background); text-decoration: none; padding: .55rem .75rem; border-radius: var(--radius-button); font-weight: 600; opacity: .85; }
     nav a:hover { background: rgba(247,243,232,.08); opacity: 1; }
     nav a.active { background: rgba(200,146,47,.22); opacity: 1; box-shadow: inset 3px 0 0 var(--color-accent); }
-    .me { margin-top: auto; font-size: .85rem; } .me span { opacity: .7; }
+    .lang { margin-top: auto; align-self: flex-start; }
+    .me { margin-top: 1rem; font-size: .85rem; } .me span { opacity: .7; }
     .btn-ghost.light { color: var(--color-background); border-color: rgba(247,243,232,.5); width: 100%; }
     main { padding: 2rem clamp(1rem, 3vw, 2.5rem); min-width: 0; }
     @media print { .side, .banner { display: none !important; } .layout { display: block; } main { padding: 0; } }
