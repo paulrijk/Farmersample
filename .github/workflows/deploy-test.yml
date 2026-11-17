@@ -36,11 +36,13 @@ jobs:
 
       - name: Migrate the database
         run: |
-          SERVER=$(az acr show -n "$ACR" --query loginServer -o tsv)
-          az containerapp job update -n farmersample-migrator -g "$RG" --image "$SERVER/farmersample-migrator:$TAG" -o none
-          EXEC=$(az containerapp job start -n farmersample-migrator -g "$RG" --query name -o tsv)
+          # Azure sometimes answers "Too Many Requests"; wait and try again instead of failing the deployment.
+          retry() { for n in 1 2 3 4 5 6; do "$@" && return 0; echo "retry $n in $((n*20))s: $*" >&2; sleep $((n*20)); done; return 1; }
+          SERVER=$(retry az acr show -n "$ACR" --query loginServer -o tsv)
+          retry az containerapp job update -n farmersample-migrator -g "$RG" --image "$SERVER/farmersample-migrator:$TAG" -o none
+          EXEC=$(retry az containerapp job start -n farmersample-migrator -g "$RG" --query name -o tsv)
           for i in $(seq 1 60); do
-            STATUS=$(az containerapp job execution show -n farmersample-migrator -g "$RG" --job-execution-name "$EXEC" --query properties.status -o tsv)
+            STATUS=$(az containerapp job execution show -n farmersample-migrator -g "$RG" --job-execution-name "$EXEC" --query properties.status -o tsv || echo "unknown")
             echo "migration: $STATUS"
             [ "$STATUS" = "Succeeded" ] && exit 0
             [ "$STATUS" = "Failed" ] && exit 1
@@ -50,8 +52,10 @@ jobs:
 
       - name: Update the site
         run: |
-          SERVER=$(az acr show -n "$ACR" --query loginServer -o tsv)
+          # Azure sometimes answers "Too Many Requests"; wait and try again instead of failing the deployment.
+          retry() { for n in 1 2 3 4 5 6; do "$@" && return 0; echo "retry $n in $((n*20))s: $*" >&2; sleep $((n*20)); done; return 1; }
+          SERVER=$(retry az acr show -n "$ACR" --query loginServer -o tsv)
           for c in api worker gateway; do
-            az containerapp update -n farmersample -g "$RG" --container-name "$c" --image "$SERVER/farmersample-$c:$TAG" -o none
+            retry az containerapp update -n farmersample -g "$RG" --container-name "$c" --image "$SERVER/farmersample-$c:$TAG" -o none
           done
           echo "Deployed $TAG to https://$(az containerapp show -n farmersample -g "$RG" --query properties.configuration.ingress.fqdn -o tsv)"
