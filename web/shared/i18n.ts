@@ -52,10 +52,18 @@ export class I18n {
       const saved = localStorage.getItem('fs_lang');
       if (saved === 'si' || saved === 'en') return saved;
     } catch { /* ignore */ }
-    return 'en';
+    return inSriLanka() ? 'si' : 'en';
   }
 
   private apply(lang: Lang) { document.documentElement.lang = lang; }
+}
+
+/**
+ * First visit without a saved choice: Sinhala for visitors in Sri Lanka, English elsewhere.
+ * Uses the device's time zone (only Sri Lanka uses Asia/Colombo), so no location lookup or outside service is needed.
+ */
+export function inSriLanka(): boolean {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Colombo'; } catch { return false; }
 }
 
 /** {{ 'English text' | t }} or {{ 'Hello {name}' | t: { name } }}. Impure so it follows the language switch. */

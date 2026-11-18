@@ -87,6 +87,7 @@ Next (M2, from Feb 2027): buyer accounts and invites, sealed pouches and stock (
 ## Languages
 
 The public site and the back office are in English and Sinhala (switch at the top of the site / bottom of the back-office menu; `?lang=si` in a link opens Sinhala directly).
+A first-time visitor in Sri Lanka (device time zone Asia/Colombo) gets Sinhala, everyone else English; a choice made with the switch is remembered and wins.
 Sinhala texts are in `web/shared/i18n.si.ts`, one line per text: English on the left, Sinhala on the right. Edit the right-hand side to improve a translation.
 E-mails and printed QR labels stay in English (they go to international buyers).
 

@@ -165,7 +165,9 @@
     var lang = 'en';
     try {
       var q = new URLSearchParams(location.search).get('lang'), saved = localStorage.getItem('fs_lang');
-      if (q === 'si' || q === 'en') { lang = q; localStorage.setItem('fs_lang', q); } else if (saved === 'si') lang = 'si';
+      if (q === 'si' || q === 'en') { lang = q; localStorage.setItem('fs_lang', q); } else if (saved === 'si' || saved === 'en') lang = saved;
+      // First visit: Sinhala for visitors in Sri Lanka (device time zone), English elsewhere.
+      else if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Colombo') lang = 'si';
     } catch (e) {}
     document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.lang, true); }); });
     if (lang !== 'en') set(lang, false);
