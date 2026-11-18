@@ -89,3 +89,9 @@ Next (M2, from Feb 2027): buyer accounts and invites, sealed pouches and stock (
 The public site and the back office are in English and Sinhala (switch at the top of the site / bottom of the back-office menu; `?lang=si` in a link opens Sinhala directly).
 Sinhala texts are in `web/shared/i18n.si.ts`, one line per text: English on the left, Sinhala on the right. Edit the right-hand side to improve a translation.
 E-mails and printed QR labels stay in English (they go to international buyers).
+
+## Public front door
+
+`web/landing/index.html` is one plain page with our goal and contact details. It is always at `/welcome/`.
+When the site password is on (test site), visitors without a login are sent there from `/`; its "Enter the showroom" button asks for the password.
+Edit the text or contact details directly in that file.

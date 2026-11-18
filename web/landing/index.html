@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarmerSample.com — Sri Lankan spices, direct from farmers</title>
+<meta name="description" content="FarmerSample connects buyers with Sri Lankan spice farmers: machine-processed, graded lots, traceable to the farm, with a sealed sample before you buy.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(fonts/inter-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url(fonts/inter-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Playfair Display'; font-weight: 700; font-display: swap; src: url(fonts/playfair-display-latin-700-normal.woff2) format('woff2'); }
+  :root { --green: #0F3D2E; --gold: #C8922F; --cream: #F7F3E8; --ink: #14251E; --muted: #5B6B63; --border: #E3DCC8; --teal: #2E7D7A; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--cream); color: var(--ink); font: 400 17px/1.6 Inter, Arial, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; color: var(--green); line-height: 1.15; margin: 0; }
+  a { color: var(--teal); }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; }
+  .wordmark { font: 700 1.3rem/1 Arial, Helvetica, sans-serif; letter-spacing: -.03em; color: var(--green); text-decoration: none; white-space: nowrap; }
+  .wordmark b { color: #C87509; font-weight: 700; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.25rem; border-radius: 8px; font: 600 .95rem/1 Inter, Arial, sans-serif; text-decoration: none; border: 2px solid var(--green); white-space: nowrap; }
+  .btn-solid { background: var(--green); color: var(--cream); }
+  .btn-solid:hover { background: #164f3c; }
+  .btn-line { color: var(--green); }
+  .btn-line:hover { background: rgba(15, 61, 46, .07); }
+
+  .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 2.5rem; align-items: center; padding: 2rem 0 3.5rem; }
+  .eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8A5A12; margin: 0 0 1rem; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.01em; text-wrap: balance; }
+  h1 em { font-style: normal; color: #A8701A; }
+  .lead { font-size: 1.15rem; max-width: 34rem; margin: 1.25rem 0 1.75rem; color: #2A3B34; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .hero img { width: 100%; height: auto; display: block; }
+
+  .goal { background: var(--green); color: var(--cream); padding: 3.5rem 0; }
+  .goal h2 { color: var(--cream); font-size: clamp(1.6rem, 3.2vw, 2.3rem); max-width: 40rem; text-wrap: balance; }
+  .goal h2 span { color: #E2B25A; }
+  .pillars { list-style: none; margin: 2.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .pillars li { border-top: 2px solid var(--gold); padding-top: 1rem; }
+  .pillars h3 { color: var(--cream); font-size: 1.2rem; margin-bottom: .4rem; }
+  .pillars p { margin: 0; color: #D5DED8; font-size: 1rem; }
+
+  .contact { padding: 3.5rem 0 4rem; }
+  .contact h2 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); }
+  .contact > .wrap > p { color: var(--muted); max-width: 36rem; margin: .6rem 0 2rem; }
+  .people { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+  .person { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 1.6rem; }
+  .person .region { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #1F5654; margin: 0 0 .5rem; }
+  .person h3 { font-size: 1.6rem; }
+  .person .role { color: var(--muted); margin: .3rem 0 1.1rem; }
+  .person dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; }
+  .person dt { color: var(--muted); font-size: .9rem; padding-top: .1rem; }
+  .person dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .person dd a { color: var(--green); text-decoration-color: var(--gold); text-underline-offset: 3px; }
+
+  footer { border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; color: var(--muted); font-size: .9rem; }
+
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; padding-top: .5rem; gap: 1.5rem; }
+    .hero .art { order: -1; max-width: 420px; margin-inline: auto; }
+    .pillars, .people { grid-template-columns: 1fr; }
+    .pillars { gap: 1.5rem; }
+    header .btn { padding: .6rem .9rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="wordmark" href="./" aria-label="FarmerSample.com">Farmer<b>Sample</b>.com</a>
+    <a class="btn btn-line" href="/?enter=1">Sign in</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Sri Lanka · Spices · Direct from farmers</p>
+        <h1>Spices you can trace to the farm. <em>Farmers who earn more.</em></h1>
+        <p class="lead">FarmerSample brings graded Sri Lankan pepper, cinnamon and other spices straight from the growers to brands and traders worldwide. See who grew it, check the grade, and try a sealed sample before you buy.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="#contact">Talk to us</a>
+          <a class="btn btn-line" href="/?enter=1">Enter the showroom</a>
+        </div>
+      </div>
+      <div class="art">
+        <img src="emblem-640.webp" srcset="emblem-640.webp 640w, emblem-1200.webp 1200w" sizes="(max-width: 800px) 420px, 500px" width="640" height="640"
+             alt="FarmerSample.com emblem: a Sri Lankan farmer with pepper, cinnamon and turmeric in front of green hills">
+      </div>
+    </section>
+  </main>
+</div>
+
+<section class="goal" aria-labelledby="goal-title">
+  <div class="wrap">
+    <h2 id="goal-title">Our goal: <span>pay farmers more</span> by selling their best quality directly to the buyers who value it.</h2>
+    <ul class="pillars">
+      <li><h3>Quality first</h3><p>Every bulk order is machine-dried, cleaned and size-graded in Sri Lanka, then graded at our hub for moisture and density.</p></li>
+      <li><h3>Traceable to the farmer</h3><p>Each lot shows the farms behind it. Your brand gets a true origin story, ready to tell.</p></li>
+      <li><h3>Sample before you buy</h3><p>Order a sealed, numbered sample from the exact lot on offer. Bulk, smaller packs or packed under your own label.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <h2 id="contact-title">Get in touch</h2>
+    <p>Looking for a spice, a grade or a volume? Tell us what you need and we will come back with matching lots and samples.</p>
+    <div class="people">
+      <article class="person">
+        <p class="region">Europe &amp; North America</p>
+        <h3>Paul</h3>
+        <p class="role">Buyers, sales and partnerships</p>
+        <dl>
+          <dt>E-mail</dt><dd><a href="mailto:paul@farmersample.com">paul@farmersample.com</a></dd>
+          <!-- PHONE-PAUL: <dt>Phone</dt><dd><a href="tel:+00000000000">+00 000 000 000</a></dd> -->
+        </dl>
+      </article>
+      <article class="person">
+        <p class="region">Sri Lanka</p>
+        <h3>Saj</h3>
+        <p class="role">Production and sourcing</p>
+        <dl>
+          <dt>E-mail</dt><dd><a href="mailto:saj@farmersample.com">saj@farmersample.com</a></dd>
+          <!-- PHONE-SAJ: <dt>Phone</dt><dd><a href="tel:+00000000000">+00 000 000 000</a></dd> -->
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">FarmerSample.com is operated by VSR Partners SL (Spain) with Saj Company (Sri Lanka).</div>
+</footer>
+</body>
+</html>

@@ -27,6 +27,16 @@
 	}
 
 	redir /admin /admin/
+
+	# Public front door (one static page with our goal and contact details). Always at /welcome/; when the
+	# site password is on, / sends visitors without a login there (see gateway-entrypoint.sh).
+	redir /welcome /welcome/
+	handle_path /welcome/* {
+		root * /srv/landing
+		header Cache-Control "no-cache"
+		header /fonts/* Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
 	# Angular gives code files a content hash in their name (main-AB12CD34.js): cache those for a year.
 	# Everything else (index.html for every page, logos) must be re-checked, or browsers keep showing an old version.
 	@immutable path_regexp \-[A-Za-z0-9]{8}\.(js|css)$|\.woff2?$
