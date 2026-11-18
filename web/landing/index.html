@@ -11,11 +11,14 @@
   @font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(fonts/inter-latin-400-normal.woff2) format('woff2'); }
   @font-face { font-family: Inter; font-weight: 600; font-display: swap; src: url(fonts/inter-latin-600-normal.woff2) format('woff2'); }
   @font-face { font-family: 'Playfair Display'; font-weight: 700; font-display: swap; src: url(fonts/playfair-display-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Noto Sans Sinhala'; font-weight: 400; font-display: swap; src: url(fonts/noto-sans-sinhala-sinhala-400-normal.woff2) format('woff2'); unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC; }
+  @font-face { font-family: 'Noto Sans Sinhala'; font-weight: 600; font-display: swap; src: url(fonts/noto-sans-sinhala-sinhala-600-normal.woff2) format('woff2'); unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC; }
+  @font-face { font-family: 'Noto Serif Sinhala'; font-weight: 700; font-display: swap; src: url(fonts/noto-serif-sinhala-sinhala-700-normal.woff2) format('woff2'); unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC; }
   :root { --green: #0F3D2E; --gold: #C8922F; --cream: #F7F3E8; --ink: #14251E; --muted: #5B6B63; --border: #E3DCC8; --teal: #2E7D7A; }
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { background: var(--cream); color: var(--ink); font: 400 17px/1.6 Inter, Arial, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; color: var(--green); line-height: 1.15; margin: 0; }
+  body { background: var(--cream); color: var(--ink); font: 400 17px/1.6 Inter, 'Noto Sans Sinhala', Arial, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: 'Playfair Display', 'Noto Serif Sinhala', Georgia, serif; color: var(--green); line-height: 1.15; margin: 0; }
   a { color: var(--teal); }
   :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   .wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
@@ -23,12 +26,20 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; }
   .wordmark { font: 700 1.3rem/1 Arial, Helvetica, sans-serif; letter-spacing: -.03em; color: var(--green); text-decoration: none; white-space: nowrap; }
   .wordmark b { color: #C87509; font-weight: 700; }
-  .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.25rem; border-radius: 8px; font: 600 .95rem/1 Inter, Arial, sans-serif; text-decoration: none; border: 2px solid var(--green); white-space: nowrap; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.25rem; border-radius: 8px; font: 600 .95rem/1.1 Inter, 'Noto Sans Sinhala', Arial, sans-serif; text-decoration: none; border: 2px solid var(--green); white-space: nowrap; }
   .btn-solid { background: var(--green); color: var(--cream); }
   .btn-solid:hover { background: #164f3c; }
   .btn-line { color: var(--green); }
   .btn-line:hover { background: rgba(15, 61, 46, .07); }
 
+  .top { display: flex; align-items: center; gap: .75rem; }
+  .lang { display: inline-flex; border: 1px solid var(--green); border-radius: 999px; overflow: hidden; }
+  .lang button { background: transparent; color: var(--green); border: 0; padding: .35rem .7rem; font: 600 .8rem/1.2 Inter, 'Noto Sans Sinhala', Arial, sans-serif; cursor: pointer; }
+  .lang button[aria-pressed=true] { background: var(--gold); color: var(--ink); }
+  html:lang(si) body { line-height: 1.75; }
+  html:lang(si) h1, html:lang(si) h2, html:lang(si) h3 { line-height: 1.4; letter-spacing: 0; }
+  html:lang(si) .eyebrow, html:lang(si) .person .region { letter-spacing: 0; text-transform: none; font-size: .9rem; }
+  html:lang(si) h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); }
   .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 2.5rem; align-items: center; padding: 2rem 0 3.5rem; }
   .eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8A5A12; margin: 0 0 1rem; }
   h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.01em; text-wrap: balance; }
@@ -58,14 +69,13 @@
   .person dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   .person dd a { color: var(--green); text-decoration-color: var(--gold); text-underline-offset: 3px; }
 
-  footer { border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; color: var(--muted); font-size: .9rem; }
 
   @media (max-width: 800px) {
     .hero { grid-template-columns: 1fr; padding-top: .5rem; gap: 1.5rem; }
     .hero .art { order: -1; max-width: 420px; margin-inline: auto; }
     .pillars, .people { grid-template-columns: 1fr; }
     .pillars { gap: 1.5rem; }
-    header .btn { padding: .6rem .9rem; }
+    header .btn { display: none; }
   }
 </style>
 </head>
@@ -73,18 +83,24 @@
 <div class="wrap">
   <header>
     <a class="wordmark" href="./" aria-label="FarmerSample.com">Farmer<b>Sample</b>.com</a>
-    <a class="btn btn-line" href="/?enter=1">Sign in</a>
+    <div class="top">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="si" lang="si" aria-pressed="false">සිංහල</button>
+      </div>
+      <a class="btn btn-line" href="/?enter=1" data-si="පිවිසෙන්න">Sign in</a>
+    </div>
   </header>
 
   <main>
     <section class="hero">
       <div>
-        <p class="eyebrow">Sri Lanka · Spices · Direct from farmers</p>
-        <h1>Spices you can trace to the farm. <em>Farmers who earn more.</em></h1>
-        <p class="lead">FarmerSample brings graded Sri Lankan pepper, cinnamon and other spices straight from the growers to brands and traders worldwide. See who grew it, check the grade, and try a sealed sample before you buy.</p>
+        <p class="eyebrow" data-si="ශ්‍රී ලංකාව · කුළුබඩු · ගොවීන්ගෙන් සෘජුවම">Sri Lanka · Spices · Direct from farmers</p>
+        <h1 data-si="ගොවිපළ දක්වාම සොයාගත හැකි කුළුබඩු. <em>ගොවීන්ට වැඩි ආදායමක්.</em>">Spices you can trace to the farm. <em>Farmers who earn more.</em></h1>
+        <p class="lead" data-si="FarmerSample ශ්‍රේණිගත කළ ශ්‍රී ලාංකික ගම්මිරිස්, කුරුඳු සහ අනෙකුත් කුළුබඩු වගාකරුවන්ගෙන් සෘජුවම ලොව පුරා වෙළඳ නාම සහ වෙළෙන්දන් වෙත ගෙන එයි. වගා කළේ කවුදැයි බලන්න, ශ්‍රේණිය පරීක්ෂා කරන්න, මිලදී ගැනීමට පෙර මුද්‍රා තැබූ සාම්පලයක් ලබාගන්න.">FarmerSample brings graded Sri Lankan pepper, cinnamon and other spices straight from the growers to brands and traders worldwide. See who grew it, check the grade, and try a sealed sample before you buy.</p>
         <div class="actions">
-          <a class="btn btn-solid" href="#contact">Talk to us</a>
-          <a class="btn btn-line" href="/?enter=1">Enter the showroom</a>
+          <a class="btn btn-solid" href="#contact" data-si="අප හා කතා කරන්න">Talk to us</a>
+          <a class="btn btn-line" href="/?enter=1" data-si="ප්‍රදර්ශනාගාරයට පිවිසෙන්න">Enter the showroom</a>
         </div>
       </div>
       <div class="art">
@@ -97,44 +113,63 @@
 
 <section class="goal" aria-labelledby="goal-title">
   <div class="wrap">
-    <h2 id="goal-title">Our goal: <span>pay farmers more</span> by selling their best quality directly to the buyers who value it.</h2>
+    <h2 id="goal-title" data-si="අපගේ ඉලක්කය: ගොවීන්ගේ හොඳම තත්ත්වයේ නිෂ්පාදන එහි වටිනාකම දන්නා ගැනුම්කරුවන්ට සෘජුවම විකුණා <span>ගොවීන්ට වැඩි මිලක් ගෙවීම</span>.">Our goal: <span>pay farmers more</span> by selling their best quality directly to the buyers who value it.</h2>
     <ul class="pillars">
-      <li><h3>Quality first</h3><p>Every bulk order is machine-dried, cleaned and size-graded in Sri Lanka, then graded at our hub for moisture and density.</p></li>
-      <li><h3>Traceable to the farmer</h3><p>Each lot shows the farms behind it. Your brand gets a true origin story, ready to tell.</p></li>
-      <li><h3>Sample before you buy</h3><p>Order a sealed, numbered sample from the exact lot on offer. Bulk, smaller packs or packed under your own label.</p></li>
+      <li><h3 data-si="ගුණාත්මකභාවයට මුල් තැන">Quality first</h3><p data-si="සෑම තොග ඇණවුමක්ම ශ්‍රී ලංකාවේදී යන්ත්‍ර මගින් වියළා, පිරිසිදු කර, ප්‍රමාණය අනුව වර්ග කෙරේ; ඉන්පසු අපගේ මධ්‍යස්ථානයේදී තෙතමනය සහ ඝනත්වය අනුව ශ්‍රේණිගත කෙරේ.">Every bulk order is machine-dried, cleaned and size-graded in Sri Lanka, then graded at our hub for moisture and density.</p></li>
+      <li><h3 data-si="ගොවියා දක්වාම සොයාගත හැක">Traceable to the farmer</h3><p data-si="සෑම තොගයක්ම එයට අයත් ගොවිපළ පෙන්වයි. ඔබේ වෙළඳ නාමයට පැවසීමට සූදානම් සැබෑ මූලාරම්භ කතාවක් ලැබේ.">Each lot shows the farms behind it. Your brand gets a true origin story, ready to tell.</p></li>
+      <li><h3 data-si="මිලදී ගැනීමට පෙර සාම්පලය">Sample before you buy</h3><p data-si="විකිණීමට ඇති තොගයෙන්ම මුද්‍රා තැබූ, අංකිත සාම්පලයක් ඇණවුම් කරන්න. තොග වශයෙන්, කුඩා ඇසුරුම්වලින් හෝ ඔබේම ලේබලය යටතේ ඇසුරුම් කර ලබාගත හැක.">Order a sealed, numbered sample from the exact lot on offer. Bulk, smaller packs or packed under your own label.</p></li>
     </ul>
   </div>
 </section>
 
 <section class="contact" id="contact" aria-labelledby="contact-title">
   <div class="wrap">
-    <h2 id="contact-title">Get in touch</h2>
-    <p>Looking for a spice, a grade or a volume? Tell us what you need and we will come back with matching lots and samples.</p>
+    <h2 id="contact-title" data-si="අප හා සම්බන්ධ වන්න">Get in touch</h2>
+    <p data-si="කුළුබඩුවක්, ශ්‍රේණියක් හෝ ප්‍රමාණයක් සොයනවාද? ඔබට අවශ්‍ය දේ අපට කියන්න; ගැළපෙන තොග සහ සාම්පල සමඟ අපි ඔබව සම්බන්ධ කරගන්නෙමු.">Looking for a spice, a grade or a volume? Tell us what you need and we will come back with matching lots and samples.</p>
     <div class="people">
       <article class="person">
-        <p class="region">Europe &amp; North America</p>
-        <h3>Paul</h3>
-        <p class="role">Buyers, sales and partnerships</p>
+        <p class="region" data-si="යුරෝපය සහ උතුරු ඇමරිකාව">Europe &amp; North America</p>
+        <h3>Paul Rijk</h3>
+        <p class="role" data-si="ගැනුම්කරුවන්, විකුණුම් සහ හවුල්කාරිත්ව">Buyers, sales and partnerships</p>
         <dl>
-          <dt>E-mail</dt><dd><a href="mailto:paul@farmersample.com">paul@farmersample.com</a></dd>
-          <!-- PHONE-PAUL: <dt>Phone</dt><dd><a href="tel:+00000000000">+00 000 000 000</a></dd> -->
+          <dt data-si="ඊ-මේල්">E-mail</dt><dd><a href="mailto:paul@farmersample.com">paul@farmersample.com</a></dd>
+          <!-- PHONE-PAUL: <dt data-si="දුරකථනය">Phone</dt><dd><a href="tel:+00000000000">+00 000 000 000</a></dd> -->
         </dl>
       </article>
       <article class="person">
-        <p class="region">Sri Lanka</p>
-        <h3>Saj</h3>
-        <p class="role">Production and sourcing</p>
+        <p class="region" data-si="ශ්‍රී ලංකාව">Sri Lanka</p>
+        <h3>Sajith Pothupitiya</h3>
+        <p class="role" data-si="නිෂ්පාදනය සහ සැපයුම">Production and sourcing</p>
         <dl>
-          <dt>E-mail</dt><dd><a href="mailto:saj@farmersample.com">saj@farmersample.com</a></dd>
-          <!-- PHONE-SAJ: <dt>Phone</dt><dd><a href="tel:+00000000000">+00 000 000 000</a></dd> -->
+          <dt data-si="ඊ-මේල්">E-mail</dt><dd><a href="mailto:saj@farmersample.com">saj@farmersample.com</a></dd>
+          <!-- PHONE-SAJ: <dt data-si="දුරකථනය">Phone</dt><dd><a href="tel:+00000000000">+00 000 000 000</a></dd> -->
         </dl>
       </article>
     </div>
   </div>
 </section>
 
-<footer>
-  <div class="wrap">FarmerSample.com is operated by VSR Partners SL (Spain) with Saj Company (Sri Lanka).</div>
-</footer>
+<script>
+  // Two languages, same choice as the main site (remembered in this browser; ?lang=si opens Sinhala).
+  (function () {
+    var nodes = document.querySelectorAll('[data-si]');
+    nodes.forEach(function (n) { n.dataset.en = n.innerHTML; });
+    var titles = { en: document.title, si: 'FarmerSample.com — ශ්‍රී ලංකාවේ කුළුබඩු, ගොවීන්ගෙන් සෘජුවම' };
+    function set(lang, save) {
+      document.documentElement.lang = lang;
+      document.title = titles[lang];
+      nodes.forEach(function (n) { n.innerHTML = lang === 'si' ? n.dataset.si : n.dataset.en; });
+      document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+      if (save) { try { localStorage.setItem('fs_lang', lang); } catch (e) {} }
+    }
+    var lang = 'en';
+    try {
+      var q = new URLSearchParams(location.search).get('lang'), saved = localStorage.getItem('fs_lang');
+      if (q === 'si' || q === 'en') { lang = q; localStorage.setItem('fs_lang', q); } else if (saved === 'si') lang = 'si';
+    } catch (e) {}
+    document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.lang, true); }); });
+    if (lang !== 'en') set(lang, false);
+  })();
+</script>
 </body>
 </html>
